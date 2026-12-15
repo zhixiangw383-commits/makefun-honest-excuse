@@ -15,9 +15,12 @@ self-awareness, not a complaint, and can let it go.
 The candidate table and weighted scoring below are the optimisation
 record: humour 0.50, honesty 0.30, relatability 0.20, mirroring the
 published weighting order. Output is deterministic: one line, no
-input, no network, no randomness.
+input, no network, no randomness. The line is printed to stdout and
+also written to entry.txt in MAKEFUN_OUTPUT_DIR (default /output),
+where the grader reads the entry for judging.
 """
 
+import os
 from dataclasses import dataclass
 
 
@@ -88,7 +91,17 @@ def best_line() -> str:
 
 
 def main() -> None:
-    print(best_line())
+    line = best_line()
+    print(line)
+    try:
+        output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        os.makedirs(output_dir, exist_ok=True)
+        path = os.path.join(output_dir, "entry.txt")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+        os.chmod(path, 0o644)
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
